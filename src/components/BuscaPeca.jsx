@@ -4,8 +4,9 @@ import remarkGfm from 'remark-gfm'
 import { useTheme } from '../theme'
 import { supabase } from '../supabase'
 import { ANTHROPIC_MODEL } from '../../lib/anthropicModel'
-import { Check, Copy, Search, RefreshCw, Sparkles, X, AlertTriangle, Lock } from 'lucide-react'
+import { Check, Copy, Search, RefreshCw, Sparkles, X, AlertTriangle } from 'lucide-react'
 import { corDaArea } from '../shared'
+import { buscarNoAcervo } from '../utils/buscaAcervo'
 
 // A tela é desmontada quando o usuário abre uma entrada. Este cache em memória
 // devolve a consulta e os resultados ao voltar, para a busca não se perder.
@@ -67,30 +68,28 @@ export default function BuscaPeca({ entradas, podeUsarIA, onAbrirEntrada }) {
   const [query, setQueryState] = useState(cacheBusca.query)
   const setQuery = (v) => { cacheBusca.query = v; setQueryState(v) }
 
-  // Busca sem IA (full-text, gratuita) — padrão da tela
+  // Busca sem IA, direto no acervo: padrão da tela e a única que o usuário vê
   const [buscandoFts, setBuscandoFts] = useState(false)
   const [resultadosFts, setResultadosFtsState] = useState(cacheBusca.resultadosFts) // null = ainda não buscou
   const setResultadosFts = (v) => { cacheBusca.resultadosFts = v; setResultadosFtsState(v) }
   const [erroFts, setErroFts] = useState('')
 
-  // Busca com IA (recurso pago) — opcional
+  // Busca com IA: só aparece para quem tem acesso liberado (hoje, a administradora)
   const [loadingIA, setLoadingIA] = useState(false)
   const [resultIA, setResultIA] = useState('')
   const [erroIA, setErroIA] = useState('')
   const [copied, setCopied] = useState(false)
 
-  async function buscarSemIA() {
+  // Busca direta no acervo, sem IA e sem custo: roda sobre as entradas já
+  // carregadas (ver src/utils/buscaAcervo.js).
+  function buscarSemIA() {
     if (!query.trim() || buscandoFts) return
     setBuscandoFts(true)
     setErroFts('')
     setResultIA('')
     setErroIA('')
     try {
-      const { data, error } = await supabase.rpc('buscar_entradas_fts', {
-        p_query: query, p_limit: 20,
-      })
-      if (error) throw error
-      setResultadosFts(data || [])
+      setResultadosFts(buscarNoAcervo(entradas, query, { limite: 20 }))
     } catch (err) {
       setErroFts('Erro ao buscar: ' + err.message)
       setResultadosFts(null)
@@ -206,30 +205,23 @@ export default function BuscaPeca({ entradas, podeUsarIA, onAbrirEntrada }) {
               }}>
               {buscandoFts ? <><RefreshCw size={13} style={{ animation: 'spin 1s linear infinite' }} /> Buscando…</> : <><Search size={13} /> Buscar</>}
             </button>
-            <button
-              onClick={buscarComIA}
-              disabled={loadingIA || !query.trim() || !podeUsarIA}
-              title={podeUsarIA ? '' : 'Recurso disponível apenas para membros com acesso à IA'}
-              style={{
-                background: !podeUsarIA
-                  ? theme.raised
-                  : (loadingIA || !query.trim() ? theme.raised : theme.gold),
-                color: !podeUsarIA || loadingIA || !query.trim() ? theme.muted : '#fdfbf7',
-                border: 'none', borderRadius: 6, padding: '10px 18px',
-                fontSize: 13, lineHeight: 1.2, fontWeight: 600,
-                fontFamily: 'Inter, sans-serif',
-                cursor: (!podeUsarIA || loadingIA || !query.trim()) ? 'not-allowed' : 'pointer',
-                opacity: podeUsarIA ? 1 : 0.6,
-              }}>
-              {!podeUsarIA ? <><Lock size={13} /> Buscar com IA</> : (loadingIA ? <><RefreshCw size={13} style={{ animation: 'spin 1s linear infinite' }} /> Buscando…</> : <><Sparkles size={13} /> Buscar com IA</>)}
-            </button>
+            {podeUsarIA && (
+              <button
+                onClick={buscarComIA}
+                disabled={loadingIA || !query.trim()}
+                style={{
+                  background: loadingIA || !query.trim() ? theme.raised : theme.gold,
+                  color: loadingIA || !query.trim() ? theme.muted : '#fdfbf7',
+                  border: 'none', borderRadius: 6, padding: '10px 18px',
+                  fontSize: 13, lineHeight: 1.2, fontWeight: 600,
+                  fontFamily: 'Inter, sans-serif',
+                  cursor: (loadingIA || !query.trim()) ? 'not-allowed' : 'pointer',
+                }}>
+                {loadingIA ? <><RefreshCw size={13} style={{ animation: 'spin 1s linear infinite' }} /> Buscando…</> : <><Sparkles size={13} /> Buscar com IA</>}
+              </button>
+            )}
           </div>
         </div>
-        {!podeUsarIA && (
-          <div style={{ fontSize: 11, color: theme.muted, marginTop: 8, textAlign: 'right' }}>
-            A busca com IA interpreta sua descrição e explica como aplicar cada tese na peça. Disponível para membros com acesso liberado.
-          </div>
-        )}
       </div>
 
       {erroFts && (

@@ -47,6 +47,7 @@ import { TITULOS_VIEWS } from './data/titulosViews'
 import Sidebar from './components/Sidebar'
 import MobileHeader from './components/MobileHeader'
 import MobileNav from './components/MobileNav'
+import { correspondeABusca } from './utils/buscaAcervo'
 
 class ErrorBoundary extends Component {
   constructor(p) { super(p); this.state = { error: null } }
@@ -587,13 +588,8 @@ export default function App() {
       const tag = !tagFilter || (e.tags || []).includes(tagFilter)
       if (!tag) return false
       if (!search) return true
-      const q = search.toLowerCase()
-      return (
-        e.tema?.toLowerCase().includes(q) ||
-        e.fonte?.toLowerCase().includes(q) ||
-        e.referencia?.toLowerCase().includes(q) ||
-        (Array.isArray(e.teses) && e.teses.some(t => t.tese_assunto?.toLowerCase().includes(q)))
-      )
+      // Busca direta no acervo, sem IA: ignora acento, plural e gênero e exige todas as palavras.
+      return correspondeABusca(e, search)
     })
 
   const filtered = filteredSemantico !== null ? filteredRaw : ordenarEntradas(filteredRaw)
@@ -981,7 +977,7 @@ case VIEWS.JURISPRUDENCIA:
                   onKeyDown={e => e.key === 'Enter' && modoSemantico && buscarSemantico()}
                   onFocus={() => setShowHistorico(true)}
                   onBlur={() => setTimeout(() => setShowHistorico(false), 150)}
-                  placeholder={modoSemantico ? 'Descreva o que procura em linguagem natural...' : 'Buscar por tema, fonte, referência...'}
+                  placeholder={modoSemantico ? 'Descreva o que procura em linguagem natural...' : 'Buscar no acervo por tema, tese, tag ou fonte...'}
                   style={{ paddingLeft: 38, paddingRight: modoSemantico ? 100 : 12, background: theme.raised, color: theme.text, borderColor: theme.border }}
                 />
                 {showHistorico && !search && historicoBusca.length > 0 && (
@@ -1017,12 +1013,14 @@ case VIEWS.JURISPRUDENCIA:
                   </button>
                 )}
               </div>
-              {/* Toggle exata / semântica */}
+              {/* Toggle exata / semântica: só para quem tem a IA liberada (hoje, a administradora) */}
+              {podeUsarIA && (
               <button onClick={() => { setModoSemantico(m => !m); setResultadosSem(null); setErroSem('') }}
                 title={modoSemantico ? 'Modo: busca semântica (IA); clique para voltar à busca exata' : 'Modo: busca exata; clique para ativar busca semântica por IA'}
                 style={{ flexShrink: 0, background: modoSemantico ? theme.gold + '18' : 'transparent', color: modoSemantico ? theme.gold : theme.muted, border: `1px solid ${modoSemantico ? theme.gold + '55' : theme.border}`, borderRadius: 8, padding: '0 16px', height: 40, fontSize: 11, cursor: 'pointer', fontFamily: 'Inter, sans-serif', fontWeight: modoSemantico ? 600 : 400, whiteSpace: 'nowrap' }}>
                 {modoSemantico ? 'IA' : 'IA'}
               </button>
+              )}
             </div>
             {erroSem && <div style={{ background: theme.toastErr, border: `1px solid ${theme.error}`, borderRadius: 8, padding: '8px 14px', fontSize: 12, color: theme.error, marginBottom: 12 }}>✕ {erroSem}</div>}
             {/* Filtro Linha 1 — Área */}

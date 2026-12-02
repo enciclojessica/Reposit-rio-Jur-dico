@@ -30,7 +30,7 @@ describe('MobileNav', () => {
   it('renderiza os itens fixos de navegação', () => {
     renderNav()
     expect(screen.getByText('Início')).toBeInTheDocument()
-    expect(screen.getByText('Busca IA')).toBeInTheDocument()
+    expect(screen.getByText('Busca')).toBeInTheDocument()
     expect(screen.getByText('Editor')).toBeInTheDocument()
     expect(screen.getByText('Mais')).toBeInTheDocument()
   })

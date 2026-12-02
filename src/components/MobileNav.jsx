@@ -1,5 +1,5 @@
 import { VIEWS } from '../data/views'
-import { Home, Sparkles, PenLine, Plus, MoreHorizontal } from 'lucide-react'
+import { Home, Search, PenLine, Plus, MoreHorizontal } from 'lucide-react'
 
 export default function MobileNav({
   theme, view, setView, maisAberto, setMaisAberto,
@@ -22,7 +22,7 @@ export default function MobileNav({
   // Itens fixos no mobile nav
   const navFixos = [
     { v: VIEWS.HOJE,   label: 'Início',   Icone: Home },
-    { v: VIEWS.BUSCA,  label: 'Busca IA', Icone: Sparkles },
+    { v: VIEWS.BUSCA,  label: 'Busca',    Icone: Search },
     { v: VIEWS.EDITOR, label: 'Editor',   Icone: PenLine },
     ...(isEditor ? [{ v: VIEWS.ADD, label: 'Nova', Icone: Plus }] : []),
   ]

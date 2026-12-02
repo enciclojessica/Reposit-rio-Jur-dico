@@ -8,7 +8,7 @@ export const TITULOS_VIEWS = {
   [VIEWS.DETAIL]: 'Acervo',
   [VIEWS.ADD]: 'Nova entrada',
   [VIEWS.EDIT]: 'Editar entrada',
-  [VIEWS.BUSCA]: 'Busca com IA',
+  [VIEWS.BUSCA]: 'Busca para Peça',
   [VIEWS.JURISPRUDENCIA]: 'Pesquisa Externa',
   [VIEWS.INDICE]: 'Índice remissivo',
   [VIEWS.EDITOR]: 'Editor de Peças',

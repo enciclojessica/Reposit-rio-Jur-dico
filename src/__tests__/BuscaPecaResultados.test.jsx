@@ -43,3 +43,26 @@ describe('ResultadoFts', () => {
     expect(screen.queryByRole('button')).toBeNull()
   })
 })
+
+describe('BuscaPeca sem IA para os usuários', () => {
+  const acervo = [
+    { id: 'n1', area: 'Cível', tipo: 'jurisprudência', tema: 'Negativação indevida: dano moral', teses: [{ tese_assunto: 'Inscrição indevida' }] },
+    { id: 'p1', area: 'Penal', tipo: 'jurisprudência', tema: 'Prisão preventiva', teses: [] },
+  ]
+
+  it('quem não tem a IA liberada não vê o botão de IA e a busca acha no acervo', async () => {
+    const { default: BuscaPeca } = await import('../components/BuscaPeca')
+    render(<ThemeProvider><BuscaPeca entradas={acervo} podeUsarIA={false} /></ThemeProvider>)
+    expect(screen.queryByText(/Buscar com IA/)).toBeNull()
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'negativacao indevida' } })
+    fireEvent.click(screen.getByRole('button', { name: /Buscar/ }))
+    expect(screen.getByText('1 resultado(s)')).toBeInTheDocument()
+    expect(screen.getByText('Negativação indevida: dano moral')).toBeInTheDocument()
+  })
+
+  it('a administradora continua vendo o botão de IA', async () => {
+    const { default: BuscaPeca } = await import('../components/BuscaPeca')
+    render(<ThemeProvider><BuscaPeca entradas={acervo} podeUsarIA={true} /></ThemeProvider>)
+    expect(screen.getByText(/Buscar com IA/)).toBeInTheDocument()
+  })
+})

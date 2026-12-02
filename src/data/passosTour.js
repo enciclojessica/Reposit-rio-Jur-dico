@@ -12,8 +12,8 @@ export const PASSOS_DESKTOP = [
   },
   {
     alvo: 'busca',
-    titulo: 'Busca com IA',
-    texto: 'Sugere teses do acervo a partir da descrição da peça. Os recursos de IA não estão disponíveis aos usuários nesta plataforma.',
+    titulo: 'Busca para Peça',
+    texto: 'Descreva a peça ou digite os termos e veja as teses do acervo que mais combinam, da mais à menos próxima. A busca não diferencia acento, plural nem maiúscula.',
   },
   {
     alvo: 'juri',
@@ -41,8 +41,8 @@ export const PASSOS_MOBILE = [
   { alvo: 'm_hoje', titulo: 'Início', texto: 'Sua tela de todo dia: continue de onde parou e veja as entradas mais recentes do acervo.' },
   {
     alvo: 'm_busca',
-    titulo: 'Busca IA',
-    texto: 'Sugere teses do acervo a partir da descrição da peça. Os recursos de IA não estão disponíveis aos usuários nesta plataforma.',
+    titulo: 'Busca',
+    texto: 'Descreva a peça ou digite os termos e veja as teses do acervo que mais combinam, da mais à menos próxima.',
   },
   { alvo: 'm_editor', titulo: 'Editor de Peças', texto: 'Escreva a peça e insira citações do acervo direto no texto.' },
   { alvo: 'm_add', titulo: 'Nova entrada', texto: 'Cadastre uma nova entrada no acervo, com teses e fundamentação legal.', apenasEditor: true },

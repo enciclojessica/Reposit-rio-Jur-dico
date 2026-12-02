@@ -1,5 +1,5 @@
 import {
-  Home, Library, Sparkles, Globe, BookA, PenLine, GitCompare, Star, Bell,
+  Home, Library, Search, Globe, BookA, PenLine, GitCompare, Star, Bell,
   LayoutDashboard, Users, BarChart3, RefreshCw, Upload, Settings, Share2, Plus, Compass,
 } from 'lucide-react'
 import { VIEWS } from '../data/views'
@@ -84,7 +84,7 @@ export default function Sidebar({
 
         <SecaoLabel theme={theme}>Consultar</SecaoLabel>
         <NavBtn theme={theme} id="home" Icone={Library} label="Acervo" onClick={() => { setAreaFilter('all'); setTipoFilter('all'); setView(VIEWS.HOME) }} active={view === VIEWS.HOME || view === VIEWS.LEG_VIEW} />
-        <NavBtn theme={theme} id="busca" Icone={Sparkles} label="Busca com IA" onClick={() => setView(VIEWS.BUSCA)} active={view === VIEWS.BUSCA} />
+        <NavBtn theme={theme} id="busca" Icone={Search} label="Busca para Peça" onClick={() => setView(VIEWS.BUSCA)} active={view === VIEWS.BUSCA} />
         <NavBtn theme={theme} id="juri" Icone={Globe} label="Pesquisa Externa" onClick={() => setView(VIEWS.JURISPRUDENCIA)} active={view === VIEWS.JURISPRUDENCIA} />
         <NavBtn theme={theme} id="indice" Icone={BookA} label="Índice remissivo" onClick={() => setView(VIEWS.INDICE)} active={view === VIEWS.INDICE} />
 
